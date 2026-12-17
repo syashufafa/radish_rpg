@@ -7,15 +7,15 @@ public sealed partial class Field {
     public int seal;
     public bool shield,escort;
     public float charge;
-    public bool Rescue=>z==1&&s.stage[1]==1&&s.kills[1]>=book.goal[1]&&s.butterflies<3;
+    public bool Rescue=>!InTrail&&z==1&&s.stage[1]==1&&s.kills[1]>=book.goal[1]&&s.butterflies<3;
     public int BloomsNeeded=>z==1?3:1;
     public bool RitualDone=>(z!=1||s.butterflies==3)&&s.blooms[z]>=BloomsNeeded;
-    public bool Bloom=>z>0&&s.stage[z]==1&&!Rescue&&s.kills[z]>=book.goal[z]&&s.elite[z]>0&&s.flowers[z]>=FlowersNeeded&&!NeedChest&&!RitualDone;
+    public bool Bloom=>!InTrail&&z>0&&s.stage[z]==1&&!Rescue&&s.kills[z]>=book.goal[z]&&s.elite[z]>0&&s.flowers[z]>=FlowersNeeded&&!NeedChest&&!RitualDone;
     public V Flower=>shield?glades[seal==0?0:1]:Rescue?escort?fox:grove[s.butterflies]:glades[(s.blooms[z]+z-1)%3];
     public float Duration=>shield?2.35f:z==1?9:6;
     float volley;
     public void Ritual(float dt){
-        if(stress||z==0)return;
+        if(stress||z==0||InTrail)return;
         if(Rescue){
             if(V.Distance(Flower,pos)>1.5f)return;
             if(!escort){escort=true;say?.Invoke("나비가 따라와!   서쪽의 보리에게 데려가자");}

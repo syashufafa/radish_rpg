@@ -1,0 +1,347 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 79126ab7ec8dc3d48b47da03d419cc51, type: 3}
+  m_Name: Growth
+  m_EditorClassIdentifier: Garden::GrowthBook
+  routes:
+  - title: "\uC5F0\uBABB\uC758 \uCCAB \uC18C\uC2DD"
+    story: "\uAC1C\uAD74\uC774\uAC00 \uBB3C\uAE38\uC744 \uB9C9\uC558\uC5B4. \uBB3C\uAC00\uC5D0 \uC791\uC740 \uBD88\uC744 \uBC1D\uD600 \uBCFC\uAE4C?"
+    events: 000000000b0000000100000008000000i
+    guardian: 0
+  - title: "\uBD84\uD64D\uBE5B \uC774\uC0BF\uB0A0"
+    story: "\uC9D1\uC744 \uC783\uC740 \uB2EC\uD33D\uC774\uC5D0\uAC8C \uC0C8 \uD130\uB97C \uCC3E\uC544 \uC8FC\uC790."
+    events: 07000000050000000200000003000000i
+    guardian: 2
+  - title: "\uC232\uC758 \uC6B0\uD3B8\uD568"
+    story: "\uB2F5\uC7A5\uC774 \uC624\uC9C0 \uC54A\uB294\uB300. \uBD80\uC5C9\uC774\uC5D0\uAC8C \uD3B8\uC9C0\uB97C \uC804\uD558\uC790."
+    events: 02000000040000000000000008000000i
+    guardian: 1
+  - title: "\uC528\uC557 \uC815\uC6D0"
+    story: "\uAF43\uBC2D\uC5D0 \uB0B4\uB824\uC549\uC740 \uAC00\uC2DC\uB97C \uAC77\uC5B4 \uB0B4\uACE0 \uC0C8\uC2F9\uC744 \uC9C0\uCF1C \uC918."
+    events: 0b000000050000000700000006000000i
+    guardian: 3
+  - title: "\uAE38\uC744 \uC783\uC740 \uBCC4"
+    story: "\uAF43\uC0AC\uC2B4\uC758 \uBFD4\uC5D0 \uAC78\uB9B0 \uBCC4\uC744 \uD558\uB298\uB85C \uB3CC\uB824\uBCF4\uB0B4\uC790."
+    events: 040000000a0000000300000008000000i
+    guardian: 3
+  - title: "\uBD04\uBE44\uC758 \uBC1C\uC790\uAD6D"
+    story: "\uBE44\uAC00 \uADF8\uCE58\uAE30 \uC804\uC5D0 \uC232\uAE38\uC5D0 \uC774\uC2AC\uC744 \uCC44\uC6CC \uC918."
+    events: 01000000000000000b0000000a000000i
+    guardian: 0
+  - title: "\uB458\uB9CC\uC758 \uC18C\uD48D"
+    story: "\uAC04\uC2DD\uC744 \uB098\uB204\uC9C0 \uBABB\uD574 \uD1A0\uB77C\uC9C4 \uB450 \uCE5C\uAD6C\uB97C \uB9CC\uB098\uC790."
+    events: 03000000020000000600000009000000i
+    guardian: 1
+  - title: "\uC78E\uC0AC\uADC0 \uB4F1\uB300"
+    story: "\uB4F1\uB300 \uAF2D\uB300\uAE30\uC5D0\uC11C \uBAA8\uB8E8\uAC00 \uC783\uC740 \uCCAB \uAFC8\uC744 \uCC3E\uC790."
+    events: 05000000070000000100000008000000i
+    guardian: 2
+  - title: "\uBAA8\uB798 \uC18D \uD0DC\uC5FD"
+    story: "\uC2DC\uAC04\uC744 \uB418\uB3CC\uB9AC\uB824\uBA74 \uBA48\uCD98 \uD0DC\uC5FD\uC744 \uAE68\uC6CC\uC57C \uD574."
+    events: 04000000000000000500000008000000i
+    guardian: 5
+  - title: "\uC0C1\uC778\uC758 \uB0A1\uC740 \uC218\uB808"
+    story: "\uBAA8\uB798\uBC14\uB78C\uC5D0 \uD769\uC5B4\uC9C4 \uC9D0\uC744 \uB418\uCC3E\uC544 \uAE38\uC744 \uC5F4\uC5B4 \uC8FC\uC790."
+    events: 0b0000000a0000000200000003000000i
+    guardian: 4
+  - title: "\uB2E8\uD48D\uC78E \uD3B8\uC9C0"
+    story: "\uAC00\uC744 \uB05D\uC5D0 \uB0A8\uC740 \uD55C \uC7A5\uC758 \uD3B8\uC9C0\uB97C \uC804\uD574 \uC918."
+    events: 02000000070000000100000008000000i
+    guardian: 6
+  - title: "\uD669\uD63C\uC758 \uC131\uBCBD"
+    story: "\uD0D1 \uC704\uC5D0 \uC228\uC740 \uB450 \uD30C\uC218\uAFBC\uC774 \uAE38\uC744 \uBE44\uCF1C \uC8FC\uC9C0 \uC54A\uC544."
+    events: 00000000060000000400000009000000i
+    guardian: 7
+  - title: "\uBC14\uB78C\uC758 \uBC29\uC557\uAC04"
+    story: "\uB0A0\uAC1C\uC5D0 \uC5BD\uD78C \uBFCC\uB9AC\uB97C \uD480\uACE0 \uACE1\uC2DD\uC744 \uC62E\uAE30\uC790."
+    events: 050000000b000000030000000a000000i
+    guardian: 5
+  - title: "\uC8FC\uD669 \uC9C0\uBD95 \uCD95\uC81C"
+    story: "\uB178\uC744\uBE5B \uCD95\uC81C \uB4F1\uBD88\uC744 \uCF1C\uACE0 \uB9C8\uC9C0\uB9C9 \uC190\uB2D8\uC744 \uBAA8\uC154 \uC640."
+    events: 01000000020000000000000008000000i
+    guardian: 4
+  - title: "\uBAA8\uB798\uC2DC\uACC4 \uAD11\uC7A5"
+    story: "\uAD11\uC7A5\uC5D0 \uB4DC\uB9AC\uC6B4 \uADF8\uB9BC\uC790\uAC00 \uB458\uB85C \uAC08\uB77C\uC84C\uC5B4."
+    events: 0a000000040000000700000009000000i
+    guardian: 6
+  - title: "\uD574\uC2DC\uACC4\uC758 \uBC14\uB298"
+    story: "\uAC00\uC7A5 \uAE34 \uADF8\uB9BC\uC790\uB97C \uB530\uB77C \uC11D\uB0E5\uC774\uC758 \uC2DC\uAC04\uC744 \uB418\uCC3E\uC790."
+    events: 03000000050000000600000008000000i
+    guardian: 7
+  - title: "\uBCC4\uC744 \uC0BC\uD0A8 \uD638\uC218"
+    story: "\uBB3C\uC5D0 \uC7A0\uAE34 \uBCC4\uC744 \uB3C4\uB871\uC774\uC5D0\uAC8C \uB3CC\uB824\uC8FC\uC790."
+    events: 0b000000070000000400000008000000i
+    guardian: 8
+  - title: "\uB2EC\uBE5B \uC6B0\uCCB4\uAD6D"
+    story: "\uB3D9\uAD74 \uAE4A\uC774 \uBC30\uB2EC\uB418\uC9C0 \uBABB\uD55C \uD3B8\uC9C0\uC5D0 \uBE5B\uC744 \uB2F4\uC544 \uC918."
+    events: 01000000030000000200000006000000i
+    guardian: 9
+  - title: "\uD22C\uBA85\uD55C \uBC1C\uC790\uAD6D"
+    story: "\uC0AC\uB77C\uC9C0\uB294 \uACE0\uC591\uC774\uC758 \uBC1C\uC790\uAD6D\uC774 \uAC00\uB9AC\uD0A4\uB294 \uACF3\uC740 \uC5B4\uB51C\uAE4C?"
+    events: 070000000a0000000000000008000000i
+    guardian: 10
+  - title: "\uC218\uC815\uC758 \uBBF8\uB85C"
+    story: "\uB450 \uC218\uC815 \uC0AC\uC774\uB85C \uBA54\uC544\uB9AC\uAC00 \uB2EC\uC544\uB098\uACE0 \uC788\uC5B4."
+    events: 05000000040000000100000009000000i
+    guardian: 11
+  - title: "\uD55C\uBC24\uC758 \uC18C\uD48D"
+    story: "\uC791\uC740 \uCE5C\uAD6C\uAC00 \uD63C\uC790 \uC5B4\uB460\uC744 \uAC74\uB110 \uC218 \uC788\uAC8C \uB3C4\uC640\uC918."
+    events: 02000000060000000a00000003000000i
+    guardian: 8
+  - title: "\uAFC8\uAFB8\uB294 \uBC84\uC12F"
+    story: "\uBC84\uC12F\uC744 \uAD34\uB86D\uD788\uB294 \uAC00\uC2DC\uBD80\uD130 \uC5C6\uC560\uC790."
+    events: 000000000b0000000500000008000000i
+    guardian: 10
+  - title: "\uBCF4\uB984\uB2EC \uC870\uAC01"
+    story: "\uD558\uB098\uC600\uB358 \uB2EC\uBE5B\uC774 \uD638\uC218\uC640 \uD558\uB298\uB85C \uD769\uC5B4\uC84C\uC5B4."
+    events: 04000000020000000700000009000000i
+    guardian: 9
+  - title: "\uAE4A\uC740 \uBCC4\uC758 \uC0D8"
+    story: "\uBCC4\uBE5B\uC744 \uBAA8\uC544 \uB8E8\uB8E8\uC758 \uB0A0\uAC1C\uB97C \uB2E4\uC2DC \uBC1D\uD600 \uC918."
+    events: 03000000010000000600000008000000i
+    guardian: 11
+  - title: "\uB208 \uC18D\uC758 \uC6B0\uCCB4\uD1B5"
+    story: "\uB208\uBCF4\uB77C \uB108\uBA38 \uB208\uACF0\uC5D0\uAC8C \uBD04\uC758 \uC18C\uC2DD\uC744 \uBCF4\uB0B4 \uC918."
+    events: 020000000a0000000400000008000000i
+    guardian: 12
+  - title: "\uC5BC\uC74C \uB2E4\uB9AC"
+    story: "\uAE68\uC9C0\uB294 \uC5BC\uC74C \uC544\uB798\uB85C \uCE5C\uAD6C\uB4E4\uC774 \uC9C0\uB098\uAC08 \uAC70\uC57C."
+    events: 05000000000000000100000003000000i
+    guardian: 13
+  - title: "\uBD81\uADF9\uAD11\uC758 \uAE43\uD138"
+    story: "\uC11C\uB9AC \uBD80\uC5C9\uC774\uC5D0\uAC8C \uC624\uB85C\uB77C \uBE5B\uC744 \uBAA8\uC544 \uC8FC\uC790."
+    events: 070000000b0000000600000008000000i
+    guardian: 14
+  - title: "\uB208\uC0AC\uB78C \uD615\uC81C"
+    story: "\uAC19\uC740 \uAFC8\uC744 \uAFB8\uB294 \uB450 \uCE5C\uAD6C\uAC00 \uB208 \uC18D\uC5D0 \uAC07\uD614\uC5B4."
+    events: 03000000040000000500000009000000i
+    guardian: 12
+  - title: "\uB9C8\uC9C0\uB9C9 \uACA8\uC6B8\uAF43"
+    story: "\uC0B0\uC744 \uB0B4\uB824\uAC08 \uC528\uC557\uC744 \uB208\uBCF4\uB77C\uC5D0\uC11C \uC9C0\uCF1C \uC918."
+    events: 010000000a0000000200000006000000i
+    guardian: 13
+  - title: "\uBE59\uD558\uC758 \uADE0\uC5F4"
+    story: "\uD769\uC5B4\uC9C4 \uC5BC\uC74C\uC744 \uAC70\uB450\uBA74 \uAC70\uB300\uD55C \uC7A0\uC774 \uAE68\uC5B4\uB0A0 \uAC70\uC57C."
+    events: 0b000000050000000000000008000000i
+    guardian: 14
+  - title: "\uD558\uC580 \uBC24\uC758 \uC57D\uC18D"
+    story: "\uBD04\uC744 \uAE30\uB2E4\uB9AC\uB294 \uCE5C\uAD6C\uB4E4\uC774 \uB9C8\uC9C0\uB9C9\uC73C\uB85C \uBAA8\uC600\uC5B4."
+    events: 06000000070000000300000009000000i
+    guardian: 15
+  - title: "\uBD04\uC73C\uB85C \uAC00\uB294 \uBB38"
+    story: "\uB9C8\uC9C0\uB9C9 \uBD09\uC778\uC744 \uD480\uC5B4 \uB450\uBD80\uC5D0\uAC8C \uBD04\uBC14\uB78C\uC744 \uBCF4\uB0B4\uC790."
+    events: 04000000010000000a00000008000000i
+    guardian: 15
+  guardianPower:
+  - 0
+  - 205
+  - 375
+  - 490
+  - 590
+  rootPower:
+  - 0
+  - 24
+  - 44
+  - 56
+  - 64
+  encounterPower:
+  - 0
+  - 7
+  - 9
+  - 11
+  - 14
+  forms:
+  - name: "\uC0C8\uC2F9 \uBB34"
+    level: 1
+    attack: 0
+    armor: 0
+    life: 0
+    mana: 0
+    special: 7
+  - name: "\uAF43\uBE44 \uBB34"
+    level: 12
+    attack: 13
+    armor: 9
+    life: 75
+    mana: 24
+    special: 8
+  - name: "\uB2E8\uD48D \uAE30\uC0AC"
+    level: 24
+    attack: 32
+    armor: 23
+    life: 190
+    mana: 50
+    special: 9
+  - name: "\uBCC4\uBE5B \uB9C8\uBC95\uC0AC"
+    level: 36
+    attack: 58
+    armor: 40
+    life: 335
+    mana: 84
+    special: 10
+  - name: "\uBD04\uC758 \uC218\uD638\uC790"
+    level: 48
+    attack: 94
+    armor: 64
+    life: 520
+    mana: 125
+    special: 11
+  spells:
+  - name: "\uC78E\uC0AC\uADC0 \uC18C\uC6A9\uB3CC\uC774"
+    detail: "\uAC00\uAE4C\uC6B4 \uC801 \uBAA8\uB450\uC5D0\uAC8C \uC78E\uB0A0 \uD53C\uD574"
+    level: 1
+    cost: 18
+    icon: 9
+    cd: 4.2
+    power: 3.15
+    color: {r: 0.6392157, g: 1, b: 0.5058824, a: 1}
+  - name: "\uC0C8\uC2F9 \uD30C\uB3D9"
+    detail: "\uC55E\uC73C\uB85C \uBC1C\uC0AC \xB7 20\uB808\uBCA8\uBD80\uD130 \uC138 \uAC08\uB798"
+    level: 3
+    cost: 12
+    icon: 10
+    cd: 3.2
+    power: 2.6
+    color: {r: 0.75686276, g: 1, b: 0.32941177, a: 1}
+  - name: "\uC774\uC2AC\uBE44"
+    detail: "\uCD5C\uB300 \uCCB4\uB825 28% \uD68C\uBCF5 \xB7 \uB454\uD654 \uD574\uC81C"
+    level: 5
+    cost: 21
+    icon: 39
+    cd: 14
+    power: 0
+    color: {r: 0.40392157, g: 0.9372549, b: 1, a: 1}
+  - name: "\uC11C\uB9AC\uBCC4"
+    detail: "\uC8FC\uBCC0\uC744 \uC5BC\uB824 \uACF5\uACA9\uC744 \uB04A\uACE0 2\uCD08 \uC815\uC9C0"
+    level: 9
+    cost: 26
+    icon: 45
+    cd: 9
+    power: 2.4
+    color: {r: 0.47058824, g: 0.8117647, b: 1, a: 1}
+  - name: "\uAC00\uC2DC \uB369\uAD74"
+    detail: "\uC804\uBC29 \uC9C1\uC120\uC758 \uBAA8\uB4E0 \uC801\uC744 \uAD00\uD1B5"
+    level: 16
+    cost: 23
+    icon: 41
+    cd: 6
+    power: 5.1
+    color: {r: 0.8039216, g: 0.5372549, b: 1, a: 1}
+  - name: "\uBC18\uB527\uBD88 \uB5BC"
+    detail: "\uAC00\uAE4C\uC6B4 \uC801 \uCD5C\uB300 \uB124 \uB9C8\uB9AC\uC5D0 \uC5F0\uC1C4 \uD53C\uD574"
+    level: 27
+    cost: 32
+    icon: 40
+    cd: 8
+    power: 4.6
+    color: {r: 1, g: 0.9137255, b: 0.3882353, a: 1}
+  - name: "\uD587\uC0B4 \uAC11\uC637"
+    detail: "3\uCD08 \uBB34\uC801\uACFC \uC8FC\uBCC0 \uBC18\uACA9"
+    level: 40
+    cost: 44
+    icon: 46
+    cd: 21
+    power: 5.8
+    color: {r: 1, g: 0.7411765, b: 0.34117648, a: 1}
+  - name: "\uD480\uC78E \uBD80\uCC44"
+    detail: "\uBC14\uB77C\uBCF4\uB294 \uCABD\uC73C\uB85C \uC78E\uB0A0 \uB2E4\uC12F \uBC1C"
+    level: 1
+    cost: 20
+    icon: 8
+    cd: 12
+    power: 2.25
+    color: {r: 0.654902, g: 0.99607843, b: 0.4117647, a: 1}
+  - name: "\uAF43\uBE44 \uC815\uC6D0"
+    detail: "\uC6D0\uD615 \uAF43\uBE44 \uACF5\uACA9 \xB7 \uCD5C\uB300 \uCCB4\uB825 20% \uD68C\uBCF5"
+    level: 12
+    cost: 26
+    icon: 47
+    cd: 13
+    power: 7.4
+    color: {r: 1, g: 0.5882353, b: 0.68235296, a: 1}
+  - name: "\uB2E8\uD48D \uD3ED\uBC1C"
+    detail: "\uC0AC\uBC29 \uB450 \uACB9 \uBD88\uC528 \xB7 \uC8FC\uBCC0 \uC801 \uAE30\uC808"
+    level: 24
+    cost: 32
+    icon: 44
+    cd: 15
+    power: 3.8
+    color: {r: 1, g: 0.5019608, b: 0.24705882, a: 1}
+  - name: "\uC740\uD558\uC218"
+    detail: "\uAC00\uAE4C\uC6B4 \uC801 \uC704\uCE58\uC5D0 \uBCC4\uBE5B \uD3ED\uBC1C \uC138 \uBC88"
+    level: 36
+    cost: 39
+    icon: 42
+    cd: 16
+    power: 5.6
+    color: {r: 0.68235296, g: 0.44705883, b: 1, a: 1}
+  - name: "\uBD04\uC758 \uAE30\uC801"
+    detail: "\uB113\uC740 \uBE5B\uC758 \uD30C\uB3D9 \xB7 4\uCD08 \uBB34\uC801 \xB7 \uD68C\uBCF5"
+    level: 48
+    cost: 50
+    icon: 46
+    cd: 19
+    power: 15
+    color: {r: 1, g: 0.8745098, b: 0.38039216, a: 1}
+  themes:
+  - "\uBBFC\uB4E4\uB808"
+  - "\uC5F0\uC78E"
+  - "\uB2E8\uD48D"
+  - "\uC218\uC815"
+  - "\uB208\uAF43"
+  pieces:
+  - "\uC9C0\uD321\uC774"
+  - "\uBAA8\uC790"
+  - "\uC870\uB07C"
+  - "\uC7A5\uAC11"
+  - "\uC2E0\uBC1C"
+  - "\uBC18\uC9C0"
+  - "\uBAA9\uAC78\uC774"
+  collectionMana: 45
+  merchants:
+  - name: "\uC6B0\uC720 \uD1A0\uB07C"
+    pos: {x: -8, y: -6}
+    rank: 0
+    price: 35
+    level: 3
+  - name: "\uC5F0\uC78E \uAC1C\uAD74"
+    pos: {x: 12, y: -5}
+    rank: 1
+    price: 105
+    level: 10
+  - name: "\uB2E8\uD48D \uC0C1\uB2E8"
+    pos: {x: -7, y: 7}
+    rank: 2
+    price: 240
+    level: 24
+  - name: "\uBC84\uC12F \uB9C8\uB140"
+    pos: {x: 9, y: -7}
+    rank: 3
+    price: 425
+    level: 39
+  - name: "\uB208\uAF43 \uC5EC\uC6B0"
+    pos: {x: -7, y: -6}
+    rank: 4
+    price: 690
+    level: 55
+  rebirthAttack: 28
+  rebirthLife: 160
+  rebirthDefense: 12
+  setAttack: 0300000006000000090000000c00000012000000i
+  packLife: 230000003c0000005a0000007d000000i
+  evolutionArmor: 0000000003000000060000000a0000000f000000i
+  pets:
+  - "5\uCD08\uB9C8\uB2E4 \uCCB4\uB825 3%"
+  - "\uB9C8\uB098 \uD68C\uBCF5 +3/\uCD08"
+  - "\uACF5\uACA9\uB825 +8%"
+  - "\uBC1B\uB294 \uD53C\uD574 -15%"
+  petPower: 0300000003000000080000000f000000i

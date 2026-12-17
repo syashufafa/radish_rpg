@@ -31,7 +31,7 @@ public class Rules {
     [Test] public void GrowthAndSingleReward(){
         s.Gain(s.Need);Assert.AreEqual(2,s.level);Assert.Greater(s.Life,120);
         s.stage[1]=3;Assert.IsTrue(s.Claim());int g=s.gold;
-        Assert.IsFalse(s.Claim());Assert.AreEqual(g,s.gold);Assert.AreEqual(8,s.level);
+        Assert.IsFalse(s.Claim());Assert.AreEqual(g,s.gold);Assert.AreEqual(2,s.level);
     }
     [Test] public void Backup(){
         string path=Path.Combine(Application.temporaryCachePath,System.Guid.NewGuid().ToString("N"));
@@ -46,6 +46,8 @@ public class Rules {
         for(int z=1;z<=4;z++){
             f.Enter(z,V.zero);s.stage[z]=1;s.kills[z]=b.goal[z];s.elite[z]=1;s.chest[z]=1;s.flowers[z]=3;
             s.butterflies=3;s.blooms[z]=3;
+            f.Quest();Assert.IsNull(f.boss);
+            for(int i=0;i<8;i++)s.routes[Trails.Start(z)+i]=4;
             f.Quest();Assert.IsNotNull(f.boss);
             for(int k=0;k<2;k++){
                 f.Hit(f.boss,10000);Assert.IsTrue(f.shield);
@@ -53,6 +55,6 @@ public class Rules {
             }
             f.Hit(f.boss,10000);Assert.AreEqual(3,s.stage[z]);Assert.IsTrue(s.Claim());
         }
-        Assert.AreEqual(30,s.level);
+        Assert.IsTrue(s.CanRebirth);
     }
 }

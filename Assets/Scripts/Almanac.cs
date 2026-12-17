@@ -1,4 +1,5 @@
 using System;
+using static UnityEngine.Mathf;
 using System.IO;
 using System.Collections.Generic;
 using UnityEngine;
@@ -13,7 +14,7 @@ public sealed class Almanac : ScriptableObject {
         "해시계가 멈추자 석냥이도 돌이 됐어.\n노란 꽃 두 송이와 황금 가시의 힘이 필요해.",
         "동굴에서 별빛이 사라졌어!\n상자에 든 빛을 찾아 황금 가시를 잠재워 줘.",
         "눈이 그치면 두부도 집에 올 수 있을 거야.\n꽃 세 송이를 모으고 황금 가시를 달래 줘."};
-    public int[] levels={1,1,8,15,22};
+    public int[] levels={1,1,16,31,46};
     public int[] goal={0,6,5,7,8};
     public string[] slots={"꽃봉오리 지팡이","도토리 모자","풀잎 조끼","밤송이 장갑","산책 신발","이슬 반지","햇살 목걸이"};
     public string[] grades={"일반","고급","희귀","영웅","전설"};
@@ -24,12 +25,15 @@ public sealed class Almanac : ScriptableObject {
 }
 [Serializable] public class Gear {
     public int slot,rank,level;
+    public string Name=>GrowthBook.Data.themes[rank]+" "+GrowthBook.Data.pieces[slot];
     public int Value=>2+level+rank*4;
     public int Price=>6+rank*8+level;
-    public string Stat=>new[]{"공격","방어","체력","공격","회피 속도","치명타","마나"}[slot];
+    static readonly string[] statNames={"공격","방어","체력","공격","회피 속도","치명타","마나"};
+    public string Stat=>statNames[slot];
+    public bool Better(int current)=>Value>current&&(slot!=4||current<59);
 }
-[Serializable] public class Journey : ISerializationCallbackReceiver {
-    public int version=1,zone=1,level=1,xp,gold=22,potions=4,herbs;
+[Serializable] public partial class Journey : ISerializationCallbackReceiver {
+    public int version=2,zone=1,level=1,xp,gold=22,potions=4,herbs;
     public float hp=120,mp=60,x=-11,y=0;
     public int[] stage=new int[5], kills=new int[5], flowers=new int[5], chest=new int[5], elite=new int[5], harvest=new int[5];
     public int visited=2,album,companion;
@@ -47,36 +51,32 @@ public sealed class Almanac : ScriptableObject {
         worn=new Gear[7];
         if(equipped!=null)foreach(var item in equipped)worn[item.slot]=item;
     }
-    public int Need=>24+level*5;
     public int Bonus(int slot)=>worn[slot]?.Value??0;
-    public int Attack=>16+3*(level-1)+Bonus(0)+Bonus(3);
-    public int Defense=>level*2+Bonus(1)+(level>=15?14:0);
-    public int Life=>120+14*(level-1)+Bonus(2)*5;
-    public int Mana=>60+2*(level-1)+Bonus(6)*2;
     public float Crit=>.09f+Bonus(5)*.006f+(level>=10?.06f:0);
     public bool Gain(int amount){
-        int before=level; xp+=amount;
-        while(level<30 && xp>=Need){xp-=Need;level++;hp=Life;mp=Mana;}
-        if(level==30)xp=0;
+        int before=level; xp+=RoundToInt(amount*(1+Min(3,rebirths)*.9f));
+        while(level<Limit && xp>=Need){xp-=Need;level++;Refresh();hp=Life;mp=Mana;}
+        if(level==Limit)xp=0;
         return before!=level;
     }
     public bool Claim(){
-        if(stage[zone]!=3)return false;
+        if(active>=0||stage[zone]!=3)return false;
         stage[zone]=4;gold+=100*zone;potions+=3;
-        bag.Add(new Gear{slot=zone+2,rank=zone,level=level});
-        int next=zone==4?30:7*zone+1;
-        while(level<next)Gain(Need-xp);
+        var item=new Gear{slot=zone+2,rank=zone,level=level};
+        Register(item);bag.Add(item);Gain(Need/2);
         return true;
     }
     public void Equip(int i){
-        Gear g=bag[i];bag.RemoveAt(i);Unequip(g.slot);worn[g.slot]=g;
+        Gear g=bag[i];bag.RemoveAt(i);
+        if(worn[g.slot]!=null)bag.Add(worn[g.slot]);
+        worn[g.slot]=g;Register(g);hp=Min(hp,Life);mp=Min(mp,Mana);
     }
     public void Unequip(int slot){
         if(worn[slot]!=null)bag.Add(worn[slot]);
         worn[slot]=null;hp=Mathf.Min(hp,Life);mp=Mathf.Min(mp,Mana);
     }
     public bool Valid(){
-        if(version!=1||zone<0||zone>4||level<1||level>30||bag==null||worn?.Length!=7||blooms?.Length!=5||companion<0||companion>16||butterflies<0||butterflies>3||
+        if(version!=2||!ValidGrowth()||zone<0||zone>4||level<1||level>Limit||bag==null||worn?.Length!=7||blooms?.Length!=5||companion<0||companion>16||butterflies<0||butterflies>3||
             stage?.Length!=5||kills?.Length!=5||flowers?.Length!=5||chest?.Length!=5||harvest?.Length!=5||elite?.Length!=5||
             !(Mathf.Abs(x)<=16&&Mathf.Abs(y)<=10&&hp>=0&&mp>=0))return false;
         foreach(var g in bag)if(g==null||g.slot<0||g.slot>6||g.rank<0||g.rank>4)return false;
@@ -100,7 +100,13 @@ public static class Journal {
             var v=JsonUtility.FromJson<Envelope>(File.ReadAllText(path));
             if(v==null||string.IsNullOrEmpty(v.body)||Digest(v.body)!=v.hash)return null;
             var s=JsonUtility.FromJson<Journey>(v.body);
-            return s!=null&&s.Valid()?s:null;
+            bool legacy=s!=null&&s.version==1;
+            s?.Upgrade();
+            if(s==null||!s.Valid())return null;
+            if(legacy&&path.EndsWith(".json")&&!File.Exists(path+".v1")){
+                try{File.Copy(path,path+".v1");}catch(IOException){}catch(UnauthorizedAccessException){}
+            }
+            return s;
         }catch(Exception){return null;}
     }
     public static Journey Load(string path)=>Read(path)??Read(path+".tmp")??Read(path+".bak");

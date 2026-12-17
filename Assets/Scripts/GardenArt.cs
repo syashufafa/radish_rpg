@@ -8,7 +8,7 @@ using V=UnityEngine.Vector2;
 using U=UnityEngine.Object;
 
 public class GardenArt {
-    public Sprite[] actor=new Sprite[16],prop=new Sprite[32],land=new Sprite[5],animal=new Sprite[16];
+    public Sprite[] actor=new Sprite[16],forms=new Sprite[16],wardens=new Sprite[16],prop=new Sprite[48],land=new Sprite[9],animal=new Sprite[16];
     public Sprite title,dot,disc,ring,cone,donut,shadow,round,box;
     readonly List<SpriteRenderer> pool=new List<SpriteRenderer>();
     readonly Tilemap map;
@@ -17,7 +17,7 @@ public class GardenArt {
     readonly Camera cam;
     readonly Transform hero;
     readonly SpriteRenderer body;
-    readonly Sprite[,] breeze=new Sprite[3,9];
+    readonly Sprite[,] breeze=new Sprite[15,9];
     V buddy;
     // Nine reusable poses bend the leaf tips, without moving the root or eyes.
     static Sprite Bend(Sprite original,float offset){
@@ -72,8 +72,8 @@ public class GardenArt {
         var a=Resources.Load<Texture2D>("Art/actors");var p=Resources.Load<Texture2D>("Art/props");
         var t=Resources.Load<Texture2D>("Art/title");
         title=Slice(t,0,0,t.width,t.height);
-        string[] files={"village","forest","fall","cave","snow"};
-        for(int i=0;i<5;i++){
+        string[] files={"village","forest","fall","cave","snow","brook","orchard","lagoon","aurora"};
+        for(int i=0;i<files.Length;i++){
             var bg=Resources.Load<Texture2D>("Art/"+files[i]);
             land[i]=Slice(bg,0,0,bg.width,bg.height);
         }
@@ -104,6 +104,23 @@ public class GardenArt {
             {33,666,301,216},{336,642,253,234},{600,680,280,203},{895,616,324,273},
             {54,924,255,260},{312,932,278,259},{595,926,283,258},{894,897,327,302}};
         for(int i=0;i<16;i++)animal[i]=Slice(creatures,cuts[i,0],cuts[i,1],cuts[i,2],cuts[i,3],.5f,.037f);
+        var costume=Resources.Load<Texture2D>("Art/forms");
+        var keepers=Resources.Load<Texture2D>("Art/wardens");
+        var goods=Resources.Load<Texture2D>("Art/traders");
+        int[,] poses={{67,15,209,275},{358,21,233,267},{682,21,201,269},{980,33,233,255},
+            {67,325,209,277},{358,333,235,269},{680,335,203,271},{976,347,243,255},
+            {61,631,217,287},{354,643,247,273},{676,645,205,277},{980,649,251,267},
+            {51,954,237,273},{350,956,245,273},{672,958,213,275},{956,968,261,259}};
+        int[,] keep={{25,11,277,291},{334,9,267,289},{642,13,281,285},{966,9,271,297},
+            {9,317,287,299},{322,333,291,279},{636,315,307,299},{954,323,303,287},
+            {9,639,291,273},{310,641,319,269},{648,633,283,285},{960,629,289,283},
+            {9,934,289,295},{316,954,299,269},{626,932,307,295},{942,928,305,297}};
+        for(int i=0;i<16;i++){
+            forms[i]=Slice(costume,poses[i,0],poses[i,1],poses[i,2],poses[i,3],i%4==1?.59f:i%4==3?.56f:.5f,.015f);
+            if(i%4<3)for(int j=0;j<9;j++)breeze[3+i/4*3+i%4,j]=Bend(forms[i],(j-4)*3);
+            wardens[i]=Slice(keepers,keep[i,0],keep[i,1],keep[i,2],keep[i,3],.5f,.02f);
+            prop[32+i]=Slice(goods,313*i%1252+2,313*(i/4)+2,309,309);
+        }
         dot=Shape(64,(x,y)=>Clamp01((1-Radius(x,y))*48));
         shadow=Shape(96,(x,y)=>Pow(Max(0,1-x*x-y*y),.68f));
         disc=Shape(256,(x,y)=>Zone(x,y,0));
@@ -120,6 +137,7 @@ public class GardenArt {
         hero=new GameObject("Radish • feet").transform;
         body=U.Instantiate(Resources.Load<GameObject>("Sprout"),hero).GetComponent<SpriteRenderer>();
     }
+    public Sprite Portrait(int form)=>form==0?actor[0]:forms[(form-1)*4];
     public void Landscape(int z){
         tile.sprite=land[z];map.ClearAllTiles();map.SetTile(Vector3Int.zero,tile);
         V size=tile.sprite.bounds.size;map.transform.localScale=new Vector3(36/size.x,24/size.y,1);
@@ -151,7 +169,9 @@ public class GardenArt {
         cam.transform.position=new Vector3(Clamp(at.x,-range.x,range.x),Clamp(at.y,-range.y,range.y),-10);
         foreach(var w in g.walls)Item(g.z<2?w.tree?0:1:16+(g.z-2)*2+(w.tree?0:1),w.pos,w.tree?3.4f:2.05f,
             Abs(g.pos.x-w.pos.x)<1.45f&&g.pos.y>w.pos.y&&g.pos.y<w.pos.y+3?.36f:1);
-        if(!g.stress){
+        if(g.InTrail)TrailArt(g,t);
+        else if(!g.stress){
+            Item(37,g.Trader.pos+new V(.8f,.53f),1.65f);Item(32+g.z,g.Trader.pos,1.96f);
             if(g.z==0){Item(23,new V(0,2.8f),4.1f);Item(22,new V(-6,1),3);}
             for(int i=0;i<26;i++){
                 var pt=new V(Repeat(i*13.2f,30)-15,Repeat(i*7.6f,16.4f)-8.2f);
@@ -183,9 +203,12 @@ public class GardenArt {
             float pulse=Sin(t*5+m.phase);
             float size=m.Boss?3.45f:m.Elite?2.15f:1.32f;
             int index=m.Boss?11+g.z:8+Min(2,m.kind);
-            Sprite pet=m.Boss?actor[index]:animal[(g.z-1)*4+m.kind];
+            Sprite pet=m.warden>=0?wardens[m.warden]:m.Boss?actor[index]:animal[(g.z-1)*4+m.kind];
             float h=size*pet.rect.height/pet.rect.width;
             Shade(m.pos,size);
+            if(m.root){Item(41,m.pos,2.24f);h=0;}
+            if(m.stun>0)Item(45,m.pos+V.up*size,.7f);
+            if(m==g.marked)Draw(ring,m.pos,4.5f,2,-1600,new Color(1,.79f,.12f));
             if(m.wind>0){
                 float x=m.wind/m.total;
                 Color risk=new Color(1,.13f,.16f,1-.42f*x);
@@ -204,9 +227,9 @@ public class GardenArt {
             if(m.Elite)Draw(ring,m.pos,2,.75f,-1601,new Color(1,.77f,.13f));
             if(m.Boss&&g.shield)Draw(disc,m.pos+V.up*1.46f,4,4,979,new Color(.28f,.73f,1,.9f));
             Color col=m.flash>0?new Color(1,.53f,.57f):Color.white;
-            Draw(pet,m.pos+V.up*(m.kind==1||index==14?.13f*(1+pulse):0),
+            if(!m.root)Draw(pet,m.pos+V.up*(m.kind==1||index==14?.13f*(1+pulse):0),
                 ((g.pos.x<m.pos.x)^m.Elite?-1:1)*size*(1-.035f*pulse),h*(1+.045f*pulse),Layer(m.pos),col,m.flash>0?8:0);
-            if(!m.Boss&&(m.hp<m.max||m.wind>0||m.Elite)){
+            if(m.warden>=0||!m.Boss&&(m.hp<m.max||m.wind>0||m.Elite)){
                 V p=m.pos+V.up*(size*.98f+.13f);
                 Draw(TextureLine,p,1.14f,.129f,999,new Color(.19f,.14f,.16f));
                 float bar=m.hp/m.max;
@@ -223,22 +246,39 @@ public class GardenArt {
         float landSquash=Clamp01(1+g.dash*8)*(g.dash<=0&&g.elapsed>.3f?.15f:0);
         hero.localScale=new Vector3(scale*100*(1+landSquash),scale*100*(1-landSquash+.04f*bounce),1);
         body.sprite=pose<3?breeze[pose,4+RoundToInt(Sin(t*(pose==0?3:11)-1.3f)*(pose==0?2:4))]:actor[pose];
-        body.sortingOrder=1035;body.flipX=g.face.x<0;
+        int form=g.s.FormIndex;
+        if(form>0){
+            int column=pose==1?1:pose==2?2:pose==3||pose==7||pose==4?3:0;
+            body.sprite=column==3?forms[(form-1)*4+column]:breeze[form*3+column,4+RoundToInt(Sin(t*(column==0?3:11)-1.3f)*(column==0?2:4))];
+            float zoom=(1.83f+form*.095f)/body.sprite.bounds.size.y;
+            hero.localScale=new Vector3(zoom*(1+landSquash),zoom*(1-landSquash+.04f*bounce+(pose==0?.018f*Sin(t*4):0))*(g.dead?.45f:1),1);
+            if(g.hurt>0)hero.Rotate(0,0,12);
+            if(!g.dead){
+                var color=GrowthBook.Data.spells[g.s.Form.special].color;
+                for(int j=0;j<=form;j++){
+                    float a=t*2+j*PI*2/(form+1);
+                    float r=.25f+.07f*Sin(a*4);
+                    Draw(prop[form==1?24:form==2?44:form==3?42:46],g.pos+new V(Cos(a)*1.13f,.36f+Sin(a)*.33f),r,r,Layer(g.pos)+2,color,a*50);
+                }
+            }
+        }
+        body.sortingOrder=Layer(g.pos)+1;body.flipX=g.face.x<0;
         if(g.s.companion>0){
-            if(snap)buddy=g.pos+V.left;
+            if(snap)buddy=g.pos+V.left*1.75f;
             float dist=V.Distance(buddy,g.pos);
-            if(dist>1.35f)buddy=V.MoveTowards(buddy,g.pos,Time.unscaledDeltaTime*(g.book.speed+.89f*dist));
+            if(dist>1.72f)buddy=V.MoveTowards(buddy,g.pos,Time.unscaledDeltaTime*(g.book.speed+.89f*dist));
+            else if(dist<1.46f)buddy=Field.Limit(V.MoveTowards(buddy,g.pos+V.left*1.67f,Time.unscaledDeltaTime*3));
             var friend=animal[g.s.companion-1];
             Shade(buddy,.77f);
             Draw(friend,buddy+V.up*.14f*Abs(Sin(t*9)),(buddy.x>g.pos.x?-1:1)*.86f,.86f*friend.rect.height/ friend.rect.width,Layer(buddy),Color.white);
         }
-        body.color=new Color(1,1,1,g.safe>.01f&&g.hurt<=0&&g.elapsed>1.2f?.83f+.15f*Sin(t*28):1);
+        body.color=g.hurt>0&&form>0?new Color(1,.65f,.62f):new Color(1,1,1,g.safe>.01f&&g.hurt<=0&&g.elapsed>1.2f?.83f+.15f*Sin(t*28):1);
         if(g.swing>0&&!g.dead){
             float ang=Angle(g.face)+g.swing*380-60;
             Draw(prop[8],g.pos+V.up*.52f+g.face*1.4f,-1.65f,1.88f,1036,new Color(1,1,1,Min(1,g.swing*7)),ang);
         }
         foreach(var b in g.seeds){
-            if(b.friendly)Draw(prop[10],b.pos+V.up*.45f,1.6f,1.6f,1040,Color.white,Angle(b.dir));
+            if(b.friendly)Draw(prop[b.art],b.pos+V.up*.45f,1.6f,1.6f,1040,b.tint,Angle(b.dir));
             else{
                 V p=b.pos+V.up*.26f;
                 Draw(dot,p,.48f,.48f,1040,new Color(.66f,.15f,.29f));
@@ -248,7 +288,7 @@ public class GardenArt {
         }
         foreach(var b in g.fx)if(b.art>=0){
             float k=b.life/b.span;Color color=b.tint;color.a*=Min(1,2*k);
-            float sz=b.art==9?7.9f-2*k:b.art==6?.75f:b.art==8?2:.75f;
+            float sz=b.size>0?b.size*(1-.24f*k):b.art==9?7.9f-2*k:b.art==6?.75f:b.art==8?2:.75f;
             Draw(prop[b.art],b.pos+b.dir*(1-k)*1.9f+V.up*(b.art==6?1.7f-k:.48f),sz,sz,1030,color,b.art==6?0:k*300);
         }
         for(int i=0;i<32;i++){
@@ -259,6 +299,24 @@ public class GardenArt {
         }
         for(int i=used;i<old;i++)pool[i].enabled=false;
         old=used;
+    }
+    void TrailArt(Field g,float t){
+        if(g.shield)return;
+        V p=g.guide;
+        if(g.Event!=TaskKind.Pack&&g.Event!=TaskKind.Twins&&g.Event!=TaskKind.Sentinel)
+            Draw(disc,p,4.4f,4.4f,-1630,new Color(.04f,.86f,.95f,.8f));
+        switch(g.Event){
+            case TaskKind.Beacon:Item(40,p,1.5f);break;
+            case TaskKind.Courier:Item(g.load==0?38:43,p,1.7f);if(g.load==1)Item(38,g.pos+V.up*2.22f,.7f);break;
+            case TaskKind.Caravan:Item(43,g.Way(g.score),1.5f);Shade(p,1.6f);Draw(wardens[2],p,1.6f,1.6f,Layer(p),Color.white);break;
+            case TaskKind.Echo:for(int i=0;i<3;i++)Item(42,g.Way(g.score+i),1.67f);break;
+            case TaskKind.Chase:Item(31,p,1.6f+.3f*Sin(t*14));break;
+            case TaskKind.Squall:Draw(ring,p,4.4f*(1-g.meter),4.4f*(1-g.meter),-1629,Color.white);Item(45,p,1.24f);break;
+            case TaskKind.Sanctuary:Item(47,p,1.78f);break;
+            case TaskKind.Harvest:
+                for(int i=0;i<3;i++)if((g.taken&(1<<i))==0)Item(39,g.drops[i],1.5f);
+                Item(47,V.zero,2);break;
+        }
     }
     Sprite line;
     Sprite TextureLine=>line??(line=Shape(4,(x,y)=>1));

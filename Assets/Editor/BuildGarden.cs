@@ -30,6 +30,8 @@ public static class BuildGarden {
         QualitySettings.renderPipeline=pipeline;
         Ensure("Assets/Resources/Ink.mat",()=>new Material(Shader.Find("Universal Render Pipeline/2D/Sprite-Unlit-Default")));
         Ensure("Assets/Resources/Book.asset",ScriptableObject.CreateInstance<Almanac>);
+        var growth=Ensure("Assets/Resources/Growth.asset",ScriptableObject.CreateInstance<GrowthBook>);
+        EditorUtility.SetDirty(growth);
         var sprout=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Resources/Sprout.prefab");
         if(!sprout){
             var go=new GameObject("Sprout",typeof(SpriteRenderer),typeof(Animator));

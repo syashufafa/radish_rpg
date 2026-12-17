@@ -16,7 +16,7 @@ public partial class GardenGame {
     readonly List<float> frames=new List<float>(60000);
     void SetupDiagnostics(){
         bench=Flag("-loadTest");
-        testing=bench||Flag("-tour")||Flag("-playDemo")||Flag("-resumeDemo")||Flag("-journeyTest")||Flag("-manualQA");
+        testing=bench||Flag("-expansionTour")||Flag("-tour")||Flag("-playDemo")||Flag("-resumeDemo")||Flag("-journeyTest")||Flag("-manualQA");
         if(!testing)return;
         output=Path.GetFullPath(Path.Combine(Application.dataPath,"../../..","Docs","QA"));
         Directory.CreateDirectory(output);
@@ -48,6 +48,26 @@ public partial class GardenGame {
         clock+=Time.unscaledDeltaTime;
         if(bench){Measure();return;}
         if(Flag("-journeyTest")){TourJourney();return;}
+        if(Flag("-expansionTour")){
+            if(clock<4+step*.74f)return;
+            switch(step++){
+                case 0:Begin(false);s.stage[1]=1;Shot("Spring");break;
+                case 1:g.pos=g.Trader.pos;s.gold=3000;snap=true;Interact();Shot("Merchant");break;
+                case 2:Action(550);Shot("Offer");break;
+                case 3:g.QuickEquip();s.Gain(9000);s.album=0x2ff;Action(402);Action(28);Shot("Pets");break;
+                case 4:Action(502);Shot("Catalog");break;
+                case 5:Action(500);Shot("Skills");break;
+                case 6:Action(501);Shot("Routes");break;
+                case 7:s.routes[0]=1;Action(600);Shot("Dew");break;
+                case 8:s.routes[0]=3;g.Enter(1,V.zero);g.pos=g.boss.pos+V.left*3;snap=true;Shot("Sentinel");break;
+                case 9:g.ReturnHome();s.Gain(30000);s.stage[3]=s.stage[4]=4;Go(4);g.pos=V.zero;touch=true;snap=true;Shot("Evolved");break;
+                case 10:Action(500);Shot("LastForm");break;
+                case 11:Action(503);Shot("Rebirth");break;
+                case 12:Action(504);Shot("SecondSpring");break;
+                case 13:Save();Application.Quit();break;
+            }
+            return;
+        }
         if(!Flag("-tour"))return;
         if(clock<3.5f+step*.85f)return;
         switch(step++){

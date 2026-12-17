@@ -7,7 +7,7 @@ using static Paper;
 using V=UnityEngine.Vector2;
 
 public partial class GardenGame:MonoBehaviour {
-    enum Page{Title,Play,Pause,Map,Bag,Talk,Shop,Dead,Confirm,End,Settings,Friends}
+    enum Page{Title,Play,Pause,Map,Bag,Talk,Shop,Dead,Confirm,End,Settings,Friends,Skills,Rebirth,Catalog,Merchant,Routes}
     Page page,back;
     GardenArt art;
     Paper ui,pop;
@@ -18,13 +18,15 @@ public partial class GardenGame:MonoBehaviour {
     float notice,travel;
     string note,path;
     bool saved,touch,shake,sfx,eco,snap;
-    int bagPage;
+    int bagPage,selection;
+    static readonly Key[] hotkeys={Key.Q,Key.E,Key.R,Key.T,Key.V};
     V motion;
     AudioSource speaker;
     AudioClip[] sounds=new AudioClip[4];
     string[] args;
     bool Flag(string flag)=>Array.IndexOf(args,flag)>=0;
     int z=>s.zone;
+    int BundleCost=>65+2*(s.level-1);
     public static bool IsolatedTest {get;set;}
     public string CurrentPage=>page.ToString();
     public Vector2 Feet=>g.pos;
@@ -67,11 +69,13 @@ public partial class GardenGame:MonoBehaviour {
     void Say(string text){note=text;notice=2.6f;}
     void Begin(bool resume){
         s=resume?Journal.Load(path):null;
+        if(resume&&s==null){saved=false;page=Page.Title;return;}
         if(s==null)s=new Journey();
+        selection=0;
         g=new Field(s,book,bench){say=Say,sound=Sound,save=Save};
         Loaded();Save();
     }
-    void Loaded(){art.Landscape(z);snap=true;travel=2.5f;notice=0;page=Page.Play;bagPage=0;}
+    void Loaded(){art.Landscape(g.Landscape);snap=true;travel=2.5f;notice=0;page=Page.Play;bagPage=0;}
     void Go(int zone){
         if(zone<0||zone>4||zone>1&&s.stage[zone-1]!=4){Say("먼저 보리의 의뢰를 마무리하자");return;}
         g.Enter(zone,zone==0?new V(0,-.8f):new V(-11,0));Loaded();Save();
@@ -86,7 +90,8 @@ public partial class GardenGame:MonoBehaviour {
     void OnApplicationQuit()=>Save();
     void Interact(){
         int n=g.Nearby();
-        if(n==1)page=Page.Talk;
+        if(n==9)page=Page.Merchant;
+        else if(n==1)page=Page.Talk;
         else if(n==3)Go(z+1);
         else if(n==4)Go(z-1);
         else if(n>0)g.Loot(n);
@@ -97,7 +102,7 @@ public partial class GardenGame:MonoBehaviour {
         page=Page.Play;
         if(s.stage[z]==0){s.stage[z]=1;g.Quest();Say("의뢰 시작   ·   "+book.errands[z]);}
         else if(s.Claim()){
-            Sound(3);g.joy=.85f;s.hp=s.Life;s.mp=s.Mana;
+            g.NotifyGear(s.bag[s.bag.Count-1]);Sound(3);g.joy=.85f;s.hp=s.Life;s.mp=s.Mana;
             Say("의뢰 완료!   새 장비와 "+(100*z)+" 골드 획득");
             if(z==4)page=Page.End;
         }
@@ -111,6 +116,7 @@ public partial class GardenGame:MonoBehaviour {
     }
     void Action(int code){
         if(code==0)return;
+        if(code>=500){ExtraAction(code);return;}
         if(code>=400&&code<416){
             int index=code-400;
             if((s.album&(1<<index))!=0){
@@ -144,7 +150,7 @@ public partial class GardenGame:MonoBehaviour {
             case 10:page=Page.Shop;break;
             case 11:if(s.gold>=15){s.gold-=15;s.potions++;Sound(3);Save();}break;
             case 12:if(s.herbs>=2){s.herbs-=2;s.potions+=3;Sound(3);Save();}break;
-            case 13:if(s.gold>=65){s.gold-=65;s.bag.Add(new Gear{slot=(s.bag.Count+s.level)%7,rank=Min(4,1+s.level/9),level=s.level});Sound(3);Save();}break;
+            case 13:if(s.gold>=BundleCost){s.gold-=BundleCost;g.Acquire(new Gear{slot=(s.bag.Count+s.level)%7,rank=Min(Max(1,z),1+s.level/15),level=s.level});Sound(3);page=Page.Play;}break;
             case 14:Save();page=Page.Title;break;
             case 15:s.hp=s.Life;s.mp=s.Mana;Go(z);break;
             case 16:Begin(false);break;
@@ -155,6 +161,34 @@ public partial class GardenGame:MonoBehaviour {
             case 26:PlayerPrefs.SetInt("eco",eco?0:1);quality();break;
             case 27:touch=!touch;break;
             case 28:page=Page.Friends;break;
+        }
+    }
+    void ExtraAction(int code){
+        if(code>=600&&code<632){
+            if(g.StartRoute(code-600))Loaded();return;
+        }
+        if(code>=550&&code<557){
+            if(g.Buy(code-550)){page=Page.Play;Say("구매 완료   ·   가방과 도감에 등록했어");}
+            return;
+        }
+        if(code>=540&&code<545){g.CastSlot(code-540,motion);return;}
+        if(code>=530&&code<534){if(s.Assign(code-530,selection)){Sound(3);Save();}return;}
+        if(code>=520&&code<527){if(s.Known(code-520))selection=code-520;return;}
+        switch(code){
+            case 500:page=Page.Skills;break;
+            case 501:page=Page.Routes;break;
+            case 502:page=Page.Catalog;break;
+            case 503:if(s.CanRebirth)page=Page.Rebirth;break;
+            case 504:
+                if(page!=Page.Rebirth)return;
+                Journey next=s.Reborn();if(next==null)return;
+                try{Journal.Store(path,next);}
+                catch(Exception e){Debug.LogError(e.Message);page=Page.Play;Say("저장 오류로 환생을 취소했어");return;}
+                s=next;selection=0;g=new Field(s,book){say=Say,sound=Sound,save=Save};
+                Loaded();Say("다시 새싹으로!   환생 "+s.rebirths+"회");Sound(3);break;
+            case 505:g.QuickEquip();break;
+            case 506:g.Dismiss();break;
+            case 507:g.ReturnHome();Loaded();break;
         }
     }
     bool Press(Key key)=>Keyboard.current!=null&&Keyboard.current[key].wasPressedThisFrame;
@@ -179,13 +213,18 @@ public partial class GardenGame:MonoBehaviour {
             if(page==Page.Dead){Action(15);return;}
         }
         if(Press(Key.I)&&(page==Page.Bag||page==Page.Play))page=page==Page.Play?Page.Bag:Page.Play;
-        if(Press(Key.B)&&(page==Page.Friends||page==Page.Play))page=page==Page.Play?Page.Friends:Page.Play;
+        if(Press(Key.B)&&(page==Page.Friends||page==Page.Catalog||page==Page.Play))page=page==Page.Play?Page.Friends:Page.Play;
         if(Press(Key.M)&&(page==Page.Map||page==Page.Play))page=page==Page.Play?Page.Map:Page.Play;
+        if(Press(Key.K)&&(page==Page.Skills||page==Page.Play))page=page==Page.Play?Page.Skills:Page.Play;
+        if(Press(Key.J)&&(page==Page.Routes||page==Page.Play))page=page==Page.Play?Page.Routes:Page.Play;
+        if(page==Page.Skills){
+            for(int i=0;i<4;i++)if(Press(hotkeys[i]))ExtraAction(530+i);
+        }
         if(page!=Page.Play)return;
         if(Press(Key.F)){Interact();return;}
         if(Press(Key.Space))g.Use(0,motion);
-        if(Press(Key.Q))g.Use(1,motion);
-        if(Press(Key.E))g.Use(2,motion);
+        if(Press(Key.Z))g.QuickEquip();
+        for(int i=0;i<5;i++)if(Press(hotkeys[i]))g.CastSlot(i,motion);
         if(Press(Key.Digit1))g.Use(3,motion);
     }
     void Stick(V p){V d=(p-new V(145,ui.H-146))/72;motion=V.ClampMagnitude(new V(d.x,-d.y),1);}
@@ -194,7 +233,9 @@ public partial class GardenGame:MonoBehaviour {
         if(testing)Diagnostics();
         if(page==Page.Play){
             float dt=Min(.05f,Time.unscaledDeltaTime);travel-=dt;notice-=dt;
-            g.Tick(dt,motion);
+            int land=g.Landscape;
+            if(!Flag("-journeyTest"))g.Tick(dt,motion);
+            if(g.Landscape!=land){art.Landscape(g.Landscape);snap=true;travel=0;}
             if(g.dead)page=Page.Dead;
         }
         bool menu=page==Page.Title||page==Page.Confirm||page==Page.Settings&&back==Page.Title;
