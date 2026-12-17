@@ -108,8 +108,8 @@ public partial class GardenGame {
         }
         ui.Pill(w-128,179,204,37,teal);ui.T(book.areas[z],w-128,180,21,white);
         ui.Touch(7,w-128,112,215,182);
-        ui.Button(5,"II",w-280,60,62,56,false,26);
-        ui.Button(6,"",w-280,133,62,57);ui.Icon(art.prop[7],w-280,133,47);
+        ui.Button(5,"II",w-284,60,touch?83:62,touch?67:56,false,26);
+        ui.Button(6,"",w-284,140,touch?83:62,touch?74:57);ui.Icon(art.prop[7],w-284,140,touch?60:47);
         if(!touch)ui.Bold("I",w-256,152,19,light,ink);
         ui.Panel(w-176,252,308,87,shade);
         ui.T(g.InTrail?g.Path.title+"  "+(g.Stop+1)+"/4":z==0?"새싹 마을":book.errands[z],w-176,234,22,gold);
@@ -122,7 +122,10 @@ public partial class GardenGame {
         }else if(travel>0){
             ui.Bold(g.InTrail?g.Path.title:book.areas[z],x,79,44,light,teal,3);
         }
-        if(notice>0){ui.Pill(x-80,h-175,576,48,shade);ui.T(note,x-80,h-175,22,light);}
+        if(notice>0){
+            float nx=touch&&g.Offer!=null?Min(x-80,w-834):x-80;
+            ui.Pill(nx,h-175,576,48,shade);ui.T(note,nx,h-175,22,light);
+        }
         int n=g.Nearby();
         if(n>0&&!(n==3&&z==4)){
             ui.Button(8,(touch?"":"F    ")+hints[n],x-160,h-96,245,58,true,24);
@@ -139,7 +142,7 @@ public partial class GardenGame {
             if(e.art==-2)ui.Bold("레벨 업!",x,194,41,gold,teal,3);
             else if(p.y>125&&p.y<h-65&&p.x>0&&p.x<w){
                 V hero=ScreenPos(g.pos);
-                if(p.x>w-430&&p.y>h-275&&g.Offer!=null)continue;
+                if(p.x>w-(touch?540:430)&&p.y>h-300&&g.Offer!=null)continue;
                 if(Abs(p.x-hero.x)<62&&Abs(p.y-hero.y)<120)p.x=hero.x+(p.x<hero.x?-75:75);
                 ui.Bold(e.text,p.x,p.y-70*(1-e.life/e.span),29,e.tint,C(0x512d24));
             }
@@ -206,10 +209,11 @@ public partial class GardenGame {
             pop.Button(24,"효과음   "+(sfx?"켜짐":"꺼짐"),x-160,y-135,278);
             pop.Button(25,"화면 흔들림   "+(shake?"켜짐":"꺼짐"),x+160,y-135,278);
             pop.Button(26,"프레임   "+(eco?"30":"60"),x-160,y-55,278);
-            pop.Button(27,touch?"터치 조작":"키보드 조작",x+160,y-55,278);
-            pop.T("이동  WASD / 방향키       회피  Space       대화 · 채집  F",x,y+25,23,teal);
-            pop.T("일반기  Q E R T       진화기  V       물약  1       빠른 장착  Z",x,y+70,23,teal);
-            pop.T("가방 I    지도 M    기술 K    도감 B    탐험 J    정지 Esc",x,y+115,23,teal);
+            if(Application.isMobilePlatform)pop.T("터치 조작",x+160,y-55,23,teal);
+            else pop.Button(27,touch?"터치 조작":"키보드 조작",x+160,y-55,278);
+            pop.T(touch?"왼쪽 스틱으로 이동하며 오른쪽 기술과 회피를 눌러요.":"이동  WASD / 방향키       회피  Space       대화 · 채집  F",x,y+25,23,teal);
+            pop.T(touch?"공격을 누르면 가까운 적 중 다음 적에게 집중해요.":"일반기  Q E R T       진화기  V       물약  1       빠른 장착  Z",x,y+70,23,teal);
+            pop.T(touch?"가방은 오른쪽 위, 지도는 작은 지도를 눌러요.":"가방 I    지도 M    기술 K    도감 B    탐험 J    정지 Esc",x,y+115,23,teal);
             pop.T("공격은 자동!   붉은 범위가 보이면 빠르게 회피해 줘.",x,y+192,24,ink);break;
         case Page.Bag:Bag(x,y);break;
         case Page.Map:

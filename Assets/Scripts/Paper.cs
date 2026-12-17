@@ -14,8 +14,16 @@ public sealed class Paper {
     readonly List<Text> labels=new List<Text>();
     readonly Transform pictures,words;
     int ni,nt,oldI,oldT;
-    public V pointer,tap;
-    public int action;
+    public V pointer;
+    readonly V[] taps=new V[10];
+    readonly int[] actions=new int[10];
+    Rect safe;
+    public int TapCount {get;private set;}
+    public int ActionAt(int index)=>actions[index];
+    public void Tap(V position){
+        if(TapCount>=taps.Length||position.x<0||position.x>=W||position.y<0||position.y>=H)return;
+        taps[TapCount]=position;actions[TapCount++]=0;
+    }
     public float W,H,scale;
     public Paper(GardenArt a,int order){
         art=a;font=Resources.Load<Font>("Jua");
@@ -28,12 +36,14 @@ public sealed class Paper {
         var tr=new GameObject(name,typeof(RectTransform)).GetComponent<RectTransform>();tr.SetParent(root,false);
         tr.anchorMin=tr.anchorMax=tr.pivot=new V(0,1);return tr;
     }
-    public V Convert(V pixel)=>new V((pixel.x-Screen.safeArea.xMin)/scale,(Screen.safeArea.yMax-pixel.y)/scale);
-    public void Begin(){
-        var safe=Screen.safeArea;scale=Mathf.Min(safe.width/1440f,safe.height/810f);
+    public V Convert(V pixel)=>new V((pixel.x-safe.xMin)/scale,(safe.yMax-pixel.y)/scale);
+    public void Begin()=>Begin(Screen.safeArea);
+    public void Begin(Rect area){
+        safe=area.width>0&&area.height>0?area:new Rect(0,0,Mathf.Max(1,Screen.width),Mathf.Max(1,Screen.height));
+        scale=Mathf.Min(safe.width/1440f,safe.height/810f);
         W=safe.width/scale;H=safe.height/scale;
         root.localScale=Vector3.one*scale;root.anchoredPosition=new V(safe.xMin,safe.yMax-Screen.height);
-        root.sizeDelta=new V(W,H);ni=nt=action=0;tap=pointer=new V(-1000,-1000);
+        root.sizeDelta=new V(W,H);ni=nt=TapCount=0;pointer=new V(-1000,-1000);
     }
     public void End(){
         for(int i=ni;i<oldI;i++)images[i].enabled=false;
@@ -77,7 +87,7 @@ public sealed class Paper {
     }
     public bool Touch(int code,float x,float y,float w,float h){
         Rect r=new Rect(x-w*.5f,y-h*.5f,w,h);
-        if(r.Contains(tap))action=code;
+        for(int i=0;i<TapCount;i++)if(r.Contains(taps[i]))actions[i]=code;
         return r.Contains(pointer);
     }
     public void Button(int code,string name,float x,float y,float w,float h=52,bool primary=false,int size=23){

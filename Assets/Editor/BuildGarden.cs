@@ -65,6 +65,28 @@ public static class BuildGarden {
     public static void Forest()=>Build("Forest");
     public static void Measure()=>Build("Measure");
     public static void Windows()=>Build("Windows");
+    [MenuItem("Radish/Build Android APK")]
+    public static void Android(){
+        if(EditorUserBuildSettings.activeBuildTarget!=BuildTarget.Android)
+            throw new InvalidOperationException("Switch the active target to Android first or pass -buildTarget Android.");
+        Prepare();
+        var android=UnityEditor.Build.NamedBuildTarget.Android;
+        PlayerSettings.SetScriptingBackend(android,ScriptingImplementation.IL2CPP);
+        PlayerSettings.Android.targetArchitectures=AndroidArchitecture.ARM64;
+        PlayerSettings.Android.minSdkVersion=AndroidSdkVersions.AndroidApiLevel26;
+        PlayerSettings.Android.targetSdkVersion=AndroidSdkVersions.AndroidApiLevel36;
+        PlayerSettings.Android.compileSdkVersion=AndroidSdkVersions.AndroidApiLevel36;
+        PlayerSettings.defaultInterfaceOrientation=UIOrientation.AutoRotation;
+        PlayerSettings.allowedAutorotateToPortrait=PlayerSettings.allowedAutorotateToPortraitUpsideDown=false;
+        PlayerSettings.allowedAutorotateToLandscapeLeft=PlayerSettings.allowedAutorotateToLandscapeRight=true;
+        EditorUserBuildSettings.buildAppBundle=false;
+        PlayerSettings.Android.buildApkPerCpuArchitecture=false;
+        const string apk="Builds/Android/Radish.apk";
+        var report=BuildPipeline.BuildPlayer(new BuildPlayerOptions{
+            scenes=new[]{scene},target=BuildTarget.Android,locationPathName=apk,options=BuildOptions.None});
+        Debug.Log("ANDROID BUILD "+report.summary.result+" "+report.summary.totalSize);
+        if(report.summary.result!=BuildResult.Succeeded)throw new Exception("Android build failed");
+    }
     static void Build(string folder){
         Prepare();
         var b=BuildPipeline.BuildPlayer(new BuildPlayerOptions{scenes=new[]{scene},target=BuildTarget.StandaloneWindows64,

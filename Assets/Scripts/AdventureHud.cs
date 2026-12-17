@@ -50,9 +50,16 @@ public partial class GardenGame {
             ui.Pill(x,y+46,87,30,shade);ui.T(i==0?touch?"물약":"1 물약":touch?"회피":"Space",x,y+46,18,light);
             ui.Touch(20+index,x,y,96,117);
         }
+        if(touch){
+            float ax=w-74,ay=h-231;
+            ui.Circle(ax,ay,109,ink);ui.Circle(ax,ay,102,gold);ui.Circle(ax,ay,93,teal);
+            ui.Icon(art.prop[8],ax,ay-9,77);
+            ui.Pill(ax,ay+40,96,34,shade);ui.T("공격",ax,ay+40,21,light);
+            ui.Touch(508,ax,ay,116,124);
+        }
         Gear offer=g.Offer;
         if(offer==null||page!=Page.Play)return;
-        float xx=w-210,yy=h-235;
+        float xx=w-(touch?336:210),yy=h-235;
         int before=s.Bonus(offer.slot);
         ui.Panel(xx,yy,383,137,teal);ui.Panel(xx,yy,375,129,light);
         ui.Icon(art.prop[gearArt[offer.slot]],xx-142,yy-13,71);

@@ -86,7 +86,12 @@ public partial class GardenGame:MonoBehaviour {
         try{Journal.Store(path,s);saved=true;}
         catch(Exception e){Debug.LogError(e.Message);Say("저장하지 못했어. 저장 공간을 확인해 줘.");}
     }
-    void OnApplicationPause(bool paused){if(paused){Save();if(page==Page.Play)page=Page.Pause;}}
+    void Suspend(){
+        stickId=-1;mouseStick=false;motion=V.zero;
+        Save();PlayerPrefs.Save();if(page==Page.Play)page=Page.Pause;
+    }
+    void OnApplicationPause(bool paused){if(paused)Suspend();}
+    void OnApplicationFocus(bool focused){if(!focused&&Application.isMobilePlatform)Suspend();}
     void OnApplicationQuit()=>Save();
     void Interact(){
         int n=g.Nearby();
@@ -159,7 +164,7 @@ public partial class GardenGame:MonoBehaviour {
             case 24:sfx=!sfx;PlayerPrefs.SetInt("effects",sfx?1:0);Sound(3);break;
             case 25:shake=!shake;PlayerPrefs.SetInt("shake",shake?1:0);break;
             case 26:PlayerPrefs.SetInt("eco",eco?0:1);quality();break;
-            case 27:touch=!touch;break;
+            case 27:if(!Application.isMobilePlatform)touch=!touch;break;
             case 28:page=Page.Friends;break;
         }
     }
@@ -189,22 +194,39 @@ public partial class GardenGame:MonoBehaviour {
             case 505:g.QuickEquip();break;
             case 506:g.Dismiss();break;
             case 507:g.ReturnHome();Loaded();break;
+            case 508:g.RequestAttack();break;
         }
     }
     bool Press(Key key)=>Keyboard.current!=null&&Keyboard.current[key].wasPressedThisFrame;
     int Down(Key a,Key b)=>Keyboard.current!=null&&(Keyboard.current[a].isPressed||Keyboard.current[b].isPressed)?1:0;
+    int stickId=-1;
+    bool mouseStick;
+    bool StickArea(V p)=>touch&&page==Page.Play&&p.x>=0&&p.x<310&&p.y>ui.H-300&&p.y<ui.H;
+    void Tap(V p){ui.Tap(p);pop.Tap(p);}
     void InputFrame(){
         motion=new V(Down(Key.D,Key.RightArrow)-Down(Key.A,Key.LeftArrow),Down(Key.W,Key.UpArrow)-Down(Key.S,Key.DownArrow));
-        if(Mouse.current!=null){
-            ui.pointer=pop.pointer=ui.Convert(Mouse.current.position.ReadValue());
-            if(Mouse.current.leftButton.wasPressedThisFrame)ui.tap=pop.tap=ui.pointer;
-            if(touch&&page==Page.Play&&Mouse.current.leftButton.isPressed&&ui.pointer.x<310&&ui.pointer.y>ui.H-300)Stick(ui.pointer);
-        }
-        if(Touchscreen.current!=null)foreach(var finger in Touchscreen.current.touches){
-            if(!finger.press.isPressed)continue;
+        if(page!=Page.Play||!touch){stickId=-1;mouseStick=false;}
+        var screen=Touchscreen.current;
+        bool held=false,anyTouch=false;
+        if(screen!=null)foreach(var finger in screen.touches){
+            bool began=finger.press.wasPressedThisFrame;
+            if(!finger.press.isPressed&&!began)continue;
+            anyTouch=true;
+            int id=finger.touchId.ReadValue();
             V p=ui.Convert(finger.position.ReadValue());
-            if(page==Page.Play&&p.x<310&&p.y>ui.H-300)Stick(p);
-            else if(finger.press.wasPressedThisFrame)ui.tap=pop.tap=p;
+            if(began&&stickId<0&&StickArea(p))stickId=id;
+            if(id==stickId){
+                if(finger.press.isPressed){Stick(p);held=true;}
+            }else if(began&&!StickArea(p))Tap(p);
+        }
+        if(!held)stickId=-1;
+        if(Mouse.current!=null&&!anyTouch){
+            ui.pointer=pop.pointer=ui.Convert(Mouse.current.position.ReadValue());
+            if(Mouse.current.leftButton.wasPressedThisFrame){
+                mouseStick=StickArea(ui.pointer);if(!mouseStick)Tap(ui.pointer);
+            }
+            if(!Mouse.current.leftButton.isPressed)mouseStick=false;
+            if(mouseStick)Stick(ui.pointer);
         }
         if(Press(Key.Escape)){Close();return;}
         if(Press(Key.Enter)){
@@ -227,7 +249,7 @@ public partial class GardenGame:MonoBehaviour {
         for(int i=0;i<5;i++)if(Press(hotkeys[i]))g.CastSlot(i,motion);
         if(Press(Key.Digit1))g.Use(3,motion);
     }
-    void Stick(V p){V d=(p-new V(145,ui.H-146))/72;motion=V.ClampMagnitude(new V(d.x,-d.y),1);}
+    void Stick(V p){V d=(p-new V(145,ui.H-146))/72;motion=d.sqrMagnitude<.012f?V.zero:V.ClampMagnitude(new V(d.x,-d.y),1);}
     void Update(){
         ui.Begin();pop.Begin();InputFrame();
         if(testing)Diagnostics();
@@ -246,6 +268,13 @@ public partial class GardenGame:MonoBehaviour {
         }
         if(page!=Page.Play&&page!=Page.Title)Modal();
         ui.End();pop.End();
-        Action(page==Page.Play||page==Page.Title?ui.action:pop.action);
+        var layer=page==Page.Play||page==Page.Title?ui:pop;
+        for(int i=0;i<layer.TapCount;i++){
+            int code=layer.ActionAt(i);if(code==0)continue;
+            bool combat=code==20||code==23||code==508||code>=540&&code<=544;
+            Action(code);
+            // A menu choice consumes the frame so another finger cannot buy twice or tap through.
+            if(!combat||page!=Page.Play)break;
+        }
     }
 }

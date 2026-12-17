@@ -56,6 +56,59 @@ public class InGame {
         for(int i=0;i<160;i++){f.Tick(.02f,Vector2.zero);if(i%10==0)yield return null;}
         Assert.IsFalse(f.mobs[0].Alive);Assert.Greater(s.bag.Count,0);Assert.Greater(s.level,1);
     }
+    [UnityTest] public IEnumerator MultiTouchAndPause(){
+        var old=InputSystem.settings.updateMode;
+        var focus=InputSystem.settings.backgroundBehavior;
+        InputSystem.settings.backgroundBehavior=InputSettings.BackgroundBehavior.IgnoreFocus;
+#if UNITY_EDITOR
+        var previous=InputSystem.settings.editorInputBehaviorInPlayMode;
+        InputSystem.settings.editorInputBehaviorInPlayMode=InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+#endif
+        InputSystem.settings.updateMode=InputSettings.UpdateMode.ProcessEventsManually;
+        var screen=InputSystem.AddDevice<Touchscreen>();
+        var camera=new GameObject("Mobile Camera",typeof(Camera));camera.tag="MainCamera";
+        var root=new GameObject("Mobile Garden");GardenGame.IsolatedTest=true;
+        try{
+            var game=root.AddComponent<GardenGame>();game.enabled=false;
+            game.SendMessage("Begin",false);game.SendMessage("Action",27);
+            var flags=System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance;
+            var field=(Field)typeof(GardenGame).GetField("g",flags).GetValue(game);
+            var hud=(Paper)typeof(GardenGame).GetField("ui",flags).GetValue(game);
+            foreach(float aspect in new[]{16f/9,2,19.5f/9,20f/9,1.2f}){
+                var safe=new Rect(86,36,900*aspect,900);
+                hud.Begin(safe);
+                Assert.GreaterOrEqual(hud.W,1439.99f);Assert.GreaterOrEqual(hud.H,809.99f);
+                Assert.Less(Vector2.Distance(hud.Convert(safe.max),new Vector2(hud.W,0)),.01f);
+            }
+            hud.Begin();
+            void Finger(int id,float x,float y,UnityEngine.InputSystem.TouchPhase phase){
+                var p=new Vector2(Screen.safeArea.xMin+x*hud.scale,Screen.safeArea.yMax-y*hud.scale);
+                InputSystem.QueueStateEvent(screen,new TouchState{touchId=id,position=p,phase=phase});
+            }
+            var start=game.Feet;
+            var down=UnityEngine.InputSystem.TouchPhase.Began;
+            Finger(1,218,hud.H-146,down);
+            Finger(2,hud.W-664,hud.H-89,down);
+            Finger(3,hud.W-64,hud.H-89,down);
+            InputSystem.Update();game.SendMessage("Update");
+            Assert.Greater(game.Feet.x,start.x);Assert.Greater(field.waits[0],0);Assert.Greater(field.dash,0);
+            Finger(1,385,hud.H-146,UnityEngine.InputSystem.TouchPhase.Moved);
+            InputSystem.Update();game.SendMessage("Update");Assert.Greater(field.motion.x,.9f);
+            Finger(1,385,hud.H-146,UnityEngine.InputSystem.TouchPhase.Ended);
+            InputSystem.Update();game.SendMessage("Update");Assert.AreEqual(Vector2.zero,field.motion);
+            game.SendMessage("OnApplicationPause",true);Assert.AreEqual("Pause",game.CurrentPage);
+            game.SendMessage("Begin",true);Assert.AreEqual("Play",game.CurrentPage);
+            Assert.Less(Vector2.Distance(game.Feet,field.pos),.01f);
+            yield return null;
+        }finally{
+            InputSystem.RemoveDevice(screen);InputSystem.settings.updateMode=old;
+            InputSystem.settings.backgroundBehavior=focus;
+#if UNITY_EDITOR
+            InputSystem.settings.editorInputBehaviorInPlayMode=previous;
+#endif
+            GardenGame.IsolatedTest=false;Object.Destroy(root);Object.Destroy(camera);
+        }
+    }
     [UnityTest] public IEnumerator DodgeAndWorld(){
         var b=Resources.Load<Almanac>("Book");var s=new Journey();var f=new Field(s,b);
         f.Use(0,Vector2.left);

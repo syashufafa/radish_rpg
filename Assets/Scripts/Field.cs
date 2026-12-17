@@ -41,6 +41,7 @@ public sealed partial class Field {
     public float dash,safe,hurt,attack,swing,cast,joy,shake,freeze,elapsed,slow;
     public float[] cd=new float[4];
     public Critter target,boss;
+    Critter focus;
     public Action<string> say;
     public Action<int> sound;
     public Action save;
@@ -77,7 +78,7 @@ public sealed partial class Field {
         stars=0;emberDelay=0;s.zone=zone;s.visited|=1<<zone;
         escort=false;charge=0;seal=0;shield=false;
         mobs.Clear();seeds.Clear();fx.Clear();walls.Clear();
-        boss=target=null;dead=false;pending=false;attack=dash=hurt=cast=slow=swing=freeze=0;safe=1.2f;
+        boss=target=focus=null;dead=false;pending=false;attack=dash=hurt=cast=slow=swing=freeze=0;safe=1.2f;
         Array.Clear(cd,0,cd.Length);
         if(s.hp<=0)s.hp=s.Life;
         if(z==0){s.hp=s.Life;s.mp=s.Mana;}
@@ -187,16 +188,33 @@ public sealed partial class Field {
         Pop(pos+V.up,-1,.62f,new Color(1,.47f,.39f),"-"+amount);
         if(s.hp<=0)dead=true;
     }
+    // A tap prioritizes a target, but never resets the attack clock or grants extra hits.
+    public void RequestAttack(){
+        if(dead)return;
+        Critter next=null;float best=float.MaxValue;
+        foreach(var m in mobs){
+            if(!m.Alive||Protected(m)||!Clear(pos,m.pos))continue;
+            float d=V.Distance(pos,m.pos)-m.Radius;
+            if(d>book.range)continue;
+            if(m==target)d+=book.range+2;
+            if(d<best){next=m;best=d;}
+        }
+        focus=next;
+        if(next==null){say?.Invoke("적에게 더 가까이 다가가자");return;}
+        face=(next.pos-pos).normalized;
+        Pop(next.pos+V.up*1.3f,-1,.55f,Color.yellow,"집중");
+    }
     public Critter Select(){
         Critter best=null;float near=999;
         foreach(var m in mobs){
             if(!m.Alive||Protected(m))continue;
             float d=(pos-m.pos).magnitude-m.Radius;
             if(d>book.range||!Clear(pos,m.pos))continue;
+            if(focus==m)return m;
             if(target==m)d-=.35f;
             if(d<near){best=m;near=d;}
         }
-        return best;
+        focus=null;return best;
     }
     public string Block(int i){
         if(i==1||i==2)return Why(i-1);
